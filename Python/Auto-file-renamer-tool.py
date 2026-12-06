@@ -20,9 +20,10 @@ usernum = tk.StringVar(value="0")
 
 def on_click():
     try:
-        folder = os.path.abspath(os.path.expanduser(userpath.get().strip()))
-        if not folder:
+        raw_folder = userpath.get().strip()
+        if not raw_folder:
             raise ValueError("Please enter a folder path.")
+        folder = os.path.abspath(os.path.expanduser(raw_folder))
         if not os.path.isdir(folder):
             raise NotADirectoryError(f"The folder does not exist: {folder}")
 
