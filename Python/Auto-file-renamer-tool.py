@@ -45,7 +45,6 @@ def on_click():
             )
             return
 
-        existing_names = set(os.listdir(folder))
         planned_names = set()
         rename_plan = []
 
@@ -58,10 +57,11 @@ def on_click():
                 raise FileExistsError(f"Two files would receive the same name: {new_name}")
             planned_names.add(normalized_name)
 
-            if new_name != entry.name and new_name in existing_names:
+            destination = os.path.join(folder, new_name)
+            if new_name != entry.name and os.path.exists(destination):
                 raise FileExistsError(f"A file or folder already uses this name: {new_name}")
 
-            rename_plan.append((entry.path, os.path.join(folder, new_name)))
+            rename_plan.append((entry.path, destination))
 
         for source, destination in rename_plan:
             if source != destination:
@@ -95,6 +95,7 @@ frame.place(relx=0.5, rely=0.5, anchor="center")
 
 # Load the optional header image relative to this script, never from a
 # machine-specific absolute path. The app still works when the image is absent.
+header_loaded = False
 if Image is not None and ImageTk is not None:
     image_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "images.jpg")
     if os.path.isfile(image_path):
@@ -104,12 +105,11 @@ if Image is not None and ImageTk is not None:
             image_label = tk.Label(frame, image=header_image, bg="lightblue")
             image_label.image = header_image
             image_label.grid(row=0, column=0, columnspan=2, pady=10)
+            header_loaded = True
         except Exception:
             pass
 
-heading_row = 1 if Image is not None and ImageTk is not None and os.path.isfile(
-    os.path.join(os.path.dirname(os.path.abspath(__file__)), "images.jpg")
-) else 0
+heading_row = 1 if header_loaded else 0
 
 heading = tk.Label(
     frame,
